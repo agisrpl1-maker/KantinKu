@@ -17,7 +17,7 @@ export default function HalamanFavorit() {
   useEffect(() => {
     fetch("/api/menu")
       .then((res) => {
-        if (!res.ok) throw new Error("Gagal mengambil data");
+        if (!res.ok) throw new Error("Gagal memuat data menu");
         return res.json();
       })
       .then((data) => {
@@ -30,32 +30,18 @@ export default function HalamanFavorit() {
       });
   }, []);
 
-  if (loading) {
-    return (
-      <div>
-        <h1 className="mb-4 text-2xl font-bold">Menu Favorit</h1>
-        <p className="text-slate-500 dark:text-slate-400">Memuat...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div>
-        <h1 className="mb-4 text-2xl font-bold">Menu Favorit</h1>
-        <p className="text-red-600 dark:text-red-400">{error}</p>
-      </div>
-    );
-  }
+  if (loading) return <p className="text-slate-500 dark:text-slate-400">Memuat...</p>;
+  if (error) return <p className="text-red-600 dark:text-red-400">Gagal: {error}</p>;
 
   const menuFavorit = menuList.filter((item) => favoritIds.includes(item.id));
 
   return (
     <div>
       <h1 className="mb-4 text-2xl font-bold">Menu Favorit</h1>
+
       {menuFavorit.length === 0 ? (
         <p className="text-slate-500 dark:text-slate-400">
-          Belum ada favorit.{" "}
+          Belum ada menu favorit.{" "}
           <Link
             href="/menu"
             className="text-blue-600 hover:underline dark:text-blue-400"
@@ -64,24 +50,30 @@ export default function HalamanFavorit() {
           </Link>
         </p>
       ) : (
-        <ul className="space-y-2">
+        <div className="space-y-3">
           {menuFavorit.map((item) => (
-            <li
+            <div
               key={item.id}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
             >
+              <div>
+                <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  {item.kategori}
+                </span>
+                <h3 className="mt-1 font-semibold">{item.nama}</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  {rupiah(item.harga)}
+                </p>
+              </div>
               <Link
                 href={`/menu/${item.id}`}
-                className="text-blue-600 hover:underline dark:text-blue-400"
+                className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
               >
-                {item.nama}
+                Lihat Detail
               </Link>
-              <span className="p-1 font-medium text-slate-600 dark:text-slate-300">
-                {rupiah(item.harga)}
-              </span>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

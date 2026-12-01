@@ -42,7 +42,9 @@ export default function KatalogMenu({ menu }: { menu: Menu[] }) {
       </p>
 
       {tersusun.length === 0 ? (
-        <p className="text-slate-500 dark:text-slate-400">Tidak ada menu yang cocok.</p>
+        <p className="text-slate-500 dark:text-slate-400">
+          Tidak ada menu yang cocok.
+        </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tersusun.map((item) => (

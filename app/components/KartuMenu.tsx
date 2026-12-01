@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function KartuMenu({ menu }: { menu: Menu }) {
   const sisa = menu.stok;
-  const laris = sisa > 0 && sisa <= 5;
+  const terbatas = sisa > 0 && sisa <= 5;
 
   const [isFavorit, setIsFavorit] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -17,32 +17,36 @@ export default function KartuMenu({ menu }: { menu: Menu }) {
   const toggleFavorit = (e: React.MouseEvent) => {
     e.preventDefault();
     const favoritList = JSON.parse(localStorage.getItem("favorit") || "[]");
-    const daftarBaru = isFavorit
-      ? favoritList.filter((id: number) => id !== menu.id)
-      : [...favoritList, menu.id];
+    let daftarBaru;
+    if (isFavorit) {
+      daftarBaru = favoritList.filter((id: number) => id !== menu.id);
+    } else {
+      daftarBaru = [...favoritList, menu.id];
+    }
     localStorage.setItem("favorit", JSON.stringify(daftarBaru));
     setIsFavorit(!isFavorit);
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between gap-2">
+    <div
+      className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${
+        sisa === 0 ? "opacity-75" : ""
+      }`}
+    >
+      <div className="flex items-start justify-between">
         <div>
           <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-300">
             {menu.kategori}
           </span>
-          {laris && (
+          {terbatas && (
             <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-              Laris
+              Terbatas
             </span>
           )}
         </div>
         <button
-          type="button"
           onClick={toggleFavorit}
-          aria-pressed={isFavorit}
-          aria-label={isFavorit ? "Hapus dari favorit" : "Tambah ke favorit"}
-          className="text-base text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+          className="text-lg text-blue-600 transition-transform hover:scale-110 dark:text-blue-400"
           title="Favorit"
         >
           {isFavorit ? "♥" : "♡"}
@@ -51,6 +55,7 @@ export default function KartuMenu({ menu }: { menu: Menu }) {
 
       <h3 className="mt-2 text-lg font-semibold">{menu.nama}</h3>
       <p className="mt-2 font-medium">{rupiah(menu.harga)}</p>
+
       <p
         className={
           sisa === 0
@@ -58,18 +63,12 @@ export default function KartuMenu({ menu }: { menu: Menu }) {
             : "text-sm text-green-700 dark:text-green-400"
         }
       >
-        {sisa === 0 ? "Stok Habis" : `Sisa ${sisa} stok`}
+        {sisa === 0 ? "Stok Habis" : `Sisa ${sisa} porsi`}
       </p>
 
       <Link
         href={`/menu/${menu.id}`}
-        aria-disabled={sisa === 0}
-        tabIndex={sisa === 0 ? -1 : undefined}
-        className={`mt-3 inline-block rounded px-3 py-1.5 text-sm text-white ${
-          sisa === 0
-            ? "pointer-events-none bg-slate-400 dark:bg-slate-700"
-            : "bg-blue-600 hover:bg-blue-700"
-        }`}
+        className="mt-3 inline-block rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
       >
         Lihat Detail
       </Link>

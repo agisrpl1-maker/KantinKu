@@ -36,11 +36,14 @@ export default function Navbar() {
     };
   }, []);
 
-  const halaman = [
+  const menu = [
     { href: "/", teks: "Beranda" },
     { href: "/menu", teks: "Menu" },
     { href: "/favorit", teks: "Favorit" },
-    { href: "/keranjang", teks: `Keranjang${jumlahItem > 0 ? ` (${jumlahItem})` : ""}` },
+    {
+      href: "/keranjang",
+      teks: `Keranjang${jumlahItem > 0 ? ` (${jumlahItem})` : ""}`,
+    },
     { href: "/riwayat", teks: "Riwayat" },
   ];
 
@@ -49,7 +52,7 @@ export default function Navbar() {
       <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
         KantinKu
       </span>
-      {halaman.map((m) => (
+      {menu.map((m) => (
         <Link
           key={m.href}
           href={m.href}

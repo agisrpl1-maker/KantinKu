@@ -94,7 +94,8 @@ export default function HalamanKeranjang() {
     }
   };
 
-  const diskon = promoAktif && subtotal >= 20000 ? Math.round(subtotal * 0.1) : 0;
+  const diskon =
+    promoAktif && subtotal >= 20000 ? Math.round(subtotal * 0.1) : 0;
   const ongkir = metodeKirim === "diantar" ? 2000 : 0;
   const totalBayar = subtotal - diskon + ongkir;
 
@@ -138,25 +139,25 @@ export default function HalamanKeranjang() {
     setPesanError("");
   };
 
-  const kelasInput =
-    "block w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500";
-
   if (strukData) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-2xl font-bold text-green-700 dark:text-green-400">
+        <h1 className="mb-2 text-2xl font-bold text-green-700 dark:text-green-400">
           Pesanan Berhasil!
         </h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
+        <p className="mb-4 text-slate-600 dark:text-slate-300">
           Terima kasih, <strong>{strukData.nama}</strong>.
         </p>
 
-        <div className="my-4 space-y-2 border-y border-slate-200 py-3 dark:border-slate-800">
+        <div className="mb-4 space-y-2 border-y border-slate-200 py-3 dark:border-slate-800">
           <p className="text-sm font-semibold">Rincian Pesanan:</p>
           {strukData.item.map((i: ItemKeranjang) => (
-            <div key={i.id} className="flex justify-between text-sm">
+            <div
+              key={i.id}
+              className="flex justify-between text-sm text-slate-600 dark:text-slate-300"
+            >
               <span>
-                {i.nama} ×{i.jumlah}
+                {i.nama} x{i.jumlah}
               </span>
               <span>{rupiah(i.harga * i.jumlah)}</span>
             </div>
@@ -174,7 +175,7 @@ export default function HalamanKeranjang() {
           <p className="text-base font-bold text-slate-900 dark:text-slate-100">
             Total bayar: {rupiah(strukData.total)}
           </p>
-          <p className="pt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {strukData.metode === "diantar"
               ? `Diantar ke kelas: ${strukData.kelas}`
               : "Ambil sendiri di kantin"}
@@ -183,7 +184,7 @@ export default function HalamanKeranjang() {
 
         <Link
           href="/menu"
-          className="inline-block rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          className="block rounded bg-blue-600 py-2 text-center font-medium text-white hover:bg-blue-700"
         >
           Kembali ke Menu
         </Link>
@@ -194,7 +195,7 @@ export default function HalamanKeranjang() {
   if (keranjang.length === 0) {
     return (
       <div>
-        <h1 className="mb-4 text-2xl font-bold">Keranjang Belanja</h1>
+        <h1 className="mb-2 text-2xl font-bold">Keranjang Belanja</h1>
         <p className="text-slate-500 dark:text-slate-400">
           Keranjang masih kosong.{" "}
           <Link
@@ -212,161 +213,140 @@ export default function HalamanKeranjang() {
     <div>
       <h1 className="mb-4 text-2xl font-bold">Keranjang Belanja</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <div className="space-y-4">
-          <div className="space-y-3">
-            {keranjang.map((item) => {
-              const subtotalItem = item.harga * item.jumlah;
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      <div className="mb-6 space-y-3">
+        {keranjang.map((item) => {
+          const subtotalItem = item.harga * item.jumlah;
+          return (
+            <div
+              key={item.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div>
+                <h3 className="font-semibold">{item.nama}</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  {rupiah(item.harga)} x {item.jumlah} = {rupiah(subtotalItem)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleKurang(item.id)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
                 >
-                  <div>
-                    <h3 className="font-semibold">{item.nama}</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {rupiah(item.harga)} × {item.jumlah} ={" "}
-                      {rupiah(subtotalItem)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleKurang(item.id)}
-                      aria-label={`Kurangi ${item.nama}`}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                    >
-                      -
-                    </button>
-                    <span className="w-6 text-center text-sm font-medium">
-                      {item.jumlah}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleTambah(item.id)}
-                      aria-label={`Tambah ${item.nama}`}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleHapus(item.id)}
-                      className="ml-2 text-xs text-red-600 underline dark:text-red-400"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  -
+                </button>
+                <span>{item.jumlah}</span>
+                <button
+                  onClick={() => handleTambah(item.id)}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+                >
+                  +
+                </button>
+                <button
+                  onClick={() => handleHapus(item.id)}
+                  className="ml-3 text-xs text-red-600 underline dark:text-red-400"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-2 text-sm font-semibold">Kode Promo</h2>
-            <div className="flex gap-2">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        {/* Bagian Kode Promo */}
+        <div className="mb-6">
+          <div className="mb-2 flex gap-2">
+            <input
+              type="text"
+              value={inputPromo}
+              onChange={(e) => setInputPromo(e.target.value)}
+              placeholder="Masukkan kode promo (mis. HEMAT10)"
+              className="flex-grow rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+            />
+            <button
+              type="button"
+              onClick={handlePakaiPromo}
+              className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+            >
+              Pakai
+            </button>
+          </div>
+          {pesanPromo && (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {pesanPromo}
+            </p>
+          )}
+        </div>
+
+        {/* Bagian Pilihan Cara Ambil */}
+        <div className="mb-6 space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <p className="font-semibold">Cara Ambil:</p>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
-                type="text"
-                value={inputPromo}
-                onChange={(e) => setInputPromo(e.target.value)}
-                placeholder="Masukkan kode promo (HEMAT10)"
-                className={kelasInput}
+                type="radio"
+                name="metode"
+                checked={metodeKirim === "ambil"}
+                onChange={() => setMetodeKirim("ambil")}
               />
-              <button
-                type="button"
-                onClick={handlePakaiPromo}
-                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-              >
-                Pakai
-              </button>
-            </div>
-            {pesanPromo && (
-              <p
-                className={`mt-2 text-sm ${
-                  promoAktif
-                    ? "text-green-700 dark:text-green-400"
-                    : "text-red-600 dark:text-red-400"
-                }`}
-              >
-                {pesanPromo}
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-2 text-sm font-semibold">Cara Ambil</h2>
-            <div className="flex flex-wrap gap-6 text-sm">
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="metode"
-                  checked={metodeKirim === "ambil"}
-                  onChange={() => setMetodeKirim("ambil")}
-                />
-                Ambil sendiri
-              </label>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="metode"
-                  checked={metodeKirim === "diantar"}
-                  onChange={() => setMetodeKirim("diantar")}
-                />
-                Diantar (+Rp 2.000)
-              </label>
-            </div>
+              Ambil sendiri
+            </label>
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="metode"
+                checked={metodeKirim === "diantar"}
+                onChange={() => setMetodeKirim("diantar")}
+              />
+              Diantar (+Rp 2.000)
+            </label>
           </div>
         </div>
 
+        {/* Formulir Pemesan & Tombol Pesan */}
         <form
           onSubmit={handlePesanSekarang}
-          className="h-fit space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-4 border-t border-slate-200 pt-4 dark:border-slate-800"
         >
-          <h2 className="text-lg font-semibold">Data Pemesan</h2>
-
-          <div>
-            <input
-              type="text"
-              value={namaPemesan}
-              onChange={(e) => setNamaPemesan(e.target.value)}
-              placeholder="Nama pemesan"
-              className={kelasInput}
-            />
-          </div>
-
           {metodeKirim === "diantar" && (
             <div>
+              <label className="mb-1 block text-sm font-medium">
+                Kelas Tujuan:
+              </label>
               <input
                 type="text"
                 value={kelas}
                 onChange={(e) => setKelas(e.target.value)}
-                placeholder="Kelas tujuan (mis. X IPA 1)"
-                className={kelasInput}
+                placeholder="Contoh: X IPA 1"
+                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
           )}
+          <div>
+            <label className="mb-1 block text-sm font-medium">
+              Nama Pemesan:
+            </label>
+            <input
+              type="text"
+              value={namaPemesan}
+              onChange={(e) => setNamaPemesan(e.target.value)}
+              placeholder="Masukkan nama lengkap"
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+            />
+          </div>
 
-          <div className="space-y-1 border-t border-slate-200 pt-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>{rupiah(subtotal)}</span>
-            </div>
+          <div className="space-y-1 border-t border-slate-200 pt-4 text-right text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
+            <p>Subtotal: {rupiah(subtotal)}</p>
             {diskon > 0 && (
-              <div className="flex justify-between text-green-700 dark:text-green-400">
-                <span>Diskon</span>
-                <span>-{rupiah(diskon)}</span>
-              </div>
+              <p className="text-green-700 dark:text-green-400">
+                Diskon: -{rupiah(diskon)}
+              </p>
             )}
-            {metodeKirim === "diantar" && (
-              <div className="flex justify-between">
-                <span>Ongkir</span>
-                <span>{rupiah(ongkir)}</span>
-              </div>
-            )}
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900 dark:border-slate-800 dark:text-slate-100">
-              <span>Total</span>
-              <span>{rupiah(totalBayar)}</span>
-            </div>
+            {metodeKirim === "diantar" && <p>Ongkir: {rupiah(ongkir)}</p>}
+            <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              Total: {rupiah(totalBayar)}
+            </p>
           </div>
 
           {pesanError && (
@@ -377,7 +357,7 @@ export default function HalamanKeranjang() {
 
           <button
             type="submit"
-            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            className="w-full rounded bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
           >
             Pesan Sekarang
           </button>

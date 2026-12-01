@@ -18,7 +18,7 @@ export default function FormPesan({ menu }: { menu: Menu }) {
   if (menu.stok === 0) {
     return (
       <p className="mt-6 font-medium text-red-600 dark:text-red-400">
-        Menu sudah habis.
+        Menu ini sudah habis.
       </p>
     );
   }
@@ -73,7 +73,6 @@ export default function FormPesan({ menu }: { menu: Menu }) {
   };
 
   const totalHarga = menu.harga * jumlah;
-  const sukses = pesan.includes("Ditambahkan");
 
   return (
     <div className="mt-6 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
@@ -81,19 +80,15 @@ export default function FormPesan({ menu }: { menu: Menu }) {
 
       <div className="flex items-center gap-3">
         <button
-          type="button"
           onClick={handleKurang}
-          aria-label="Kurangi"
-          className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded border border-slate-300 bg-white px-3 py-1 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
         >
           -
         </button>
-        <span className="w-8 text-center font-medium">{jumlah}</span>
+        <span className="text-lg font-medium">{jumlah}</span>
         <button
-          type="button"
           onClick={handleTambah}
-          aria-label="Tambah"
-          className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded border border-slate-300 bg-white px-3 py-1 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
         >
           +
         </button>
@@ -106,7 +101,7 @@ export default function FormPesan({ menu }: { menu: Menu }) {
       {pesan && (
         <p
           className={
-            sukses
+            pesan.includes("Ditambahkan")
               ? "text-sm text-green-700 dark:text-green-400"
               : "text-sm text-red-600 dark:text-red-400"
           }
@@ -116,9 +111,8 @@ export default function FormPesan({ menu }: { menu: Menu }) {
       )}
 
       <button
-        type="button"
         onClick={handleSimpanKeKeranjang}
-        className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+        className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
       >
         Tambah ke keranjang
       </button>

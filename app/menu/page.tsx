@@ -1,7 +1,8 @@
-"use client";
-
+import type { Metadata } from "next";
 import KatalogMenu from "@/app/components/KatalogMenu";
 import { menu } from "@/data/menu";
+
+export const metadata: Metadata = { title: "Katalog Menu" };
 
 export default function HalamanMenu() {
   return (

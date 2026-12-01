@@ -24,32 +24,35 @@ export default async function DetailMenu({ params }: PageProps) {
       </span>
       <h1 className="mt-2 text-3xl font-bold">{menuItem.nama}</h1>
       <p className="mt-4 text-xl font-semibold">{rupiah(menuItem.harga)}</p>
-      <p className="text-slate-600 dark:text-slate-300">
-        {menuItem.stok === 0 ? "Stok Habis" : `Sisa ${menuItem.stok} stok`}
+      <p
+        className={
+          menuItem.stok === 0
+            ? "text-red-600 dark:text-red-400"
+            : "text-slate-600 dark:text-slate-300"
+        }
+      >
+        {menuItem.stok === 0 ? "Stok Habis" : `Sisa ${menuItem.stok} porsi`}
       </p>
 
       <TombolFavorit menuId={menuItem.id} />
       <FormPesan menu={menuItem} />
 
       <section className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
-        <h2 className="font-semibold">Menu terkait</h2>
+        <h2 className="mb-2 font-semibold">Menu terkait</h2>
         {menuTerkait.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Belum ada menu terkait.
           </p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
             {menuTerkait.map((item) => (
-              <li key={item.id} className="flex items-center justify-between text-sm">
+              <li key={item.id}>
                 <Link
                   href={`/menu/${item.id}`}
                   className="text-blue-600 hover:underline dark:text-blue-400"
                 >
                   {item.nama}
                 </Link>
-                <span className="text-slate-600 dark:text-slate-400">
-                  {rupiah(item.harga)}
-                </span>
               </li>
             ))}
           </ul>
@@ -61,7 +64,7 @@ export default async function DetailMenu({ params }: PageProps) {
           href="/menu"
           className="text-sm text-blue-600 hover:underline dark:text-blue-400"
         >
-          &larr; Kembali ke katalog
+          &larr; Kembali ke Katalog
         </Link>
       </div>
     </article>
