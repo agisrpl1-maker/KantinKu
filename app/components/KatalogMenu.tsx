@@ -1,124 +1,55 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { menu } from "../../data/menu";
 import KartuMenu from "./KartuMenu";
+import KontrolKatalog from "./KontrolKatalog";
+import { type Menu } from "@/data/menu";
+import { useState } from "react";
 
-const kategoriMenu = ["Semua", "Makanan", "Minuman", "Camilan"];
-const JUMLAH_PER_TAMPILAN = 3;
-
-type UrutanMenu = "nama-asc" | "harga-asc" | "harga-desc";
-
-export default function KatalogMenu() {
-  const [pencarian, setPencarian] = useState("");
+export default function KatalogMenu({ menu }: { menu: Menu[] }) {
+  const [cari, setCari] = useState("");
   const [kategori, setKategori] = useState("Semua");
-  const [urutan, setUrutan] = useState<UrutanMenu>("nama-asc");
-  const [jumlahTampil, setJumlahTampil] = useState(JUMLAH_PER_TAMPILAN);
+  const [urut, setUrut] = useState("awal");
 
-  const hasilMenu = useMemo(() => {
-    const kataKunci = pencarian.trim().toLocaleLowerCase("id-ID");
+  const daftarKategori = ["Semua", ...new Set(menu.map((item) => item.kategori))];
 
-    return menu
-      .filter((item) => {
-        const cocokKategori = kategori === "Semua" || item.kategori === kategori;
-        const cocokPencarian =
-          kataKunci.length === 0 ||
-          item.nama.toLocaleLowerCase("id-ID").includes(kataKunci) ||
-          item.kategori.toLocaleLowerCase("id-ID").includes(kataKunci);
+  const hasilFilter = menu.filter((item) => {
+    const sesuaiCari = item.nama.toLowerCase().includes(cari.toLowerCase());
+    const sesuaiKategori = kategori === "Semua" || item.kategori === kategori;
+    return sesuaiCari && sesuaiKategori;
+  });
 
-        return cocokKategori && cocokPencarian;
-      })
-      .sort((a, b) => {
-        if (urutan === "harga-asc") return a.harga - b.harga;
-        if (urutan === "harga-desc") return b.harga - a.harga;
-        return a.nama.localeCompare(b.nama, "id");
-      });
-  }, [pencarian, kategori, urutan]);
+  const tersusun = [...hasilFilter].sort((a, b) => {
+    if (urut === "murah") return a.harga - b.harga;
+    if (urut === "mahal") return b.harga - a.harga;
+    if (urut === "nama") return a.nama.localeCompare(b.nama);
+    return 0;
+  });
 
   return (
-    <section>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Katalog Menu</h1>
-        <p className="mt-2 text-slate-600">Cari dan pilih menu favoritmu.</p>
-      </div>
+    <div>
+      <KontrolKatalog
+        cari={cari}
+        setCari={setCari}
+        kategori={kategori}
+        setKategori={setKategori}
+        urut={urut}
+        setUrut={setUrut}
+        daftarKategori={daftarKategori}
+      />
 
-      <div className="mb-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <label htmlFor="cari-menu" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Pencarian
-          </label>
-          <input
-            id="cari-menu"
-            type="search"
-            value={pencarian}
-            onChange={(event) => setPencarian(event.target.value)}
-            placeholder="Cari nama atau kategori menu"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
+      <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+        {tersusun.length} menu ditemukan
+      </p>
 
-        <div>
-          <label htmlFor="kategori-menu" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Kategori
-          </label>
-          <select
-            id="kategori-menu"
-            value={kategori}
-            onChange={(event) => setKategori(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            {kategoriMenu.map((pilihan) => (
-              <option key={pilihan} value={pilihan}>
-                {pilihan}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="urutan-menu" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Urutkan
-          </label>
-          <select
-            id="urutan-menu"
-            value={urutan}
-            onChange={(event) => setUrutan(event.target.value as UrutanMenu)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="nama-asc">Nama A–Z</option>
-            <option value="harga-asc">Harga termurah</option>
-            <option value="harga-desc">Harga termahal</option>
-          </select>
-        </div>
-      </div>
-
-      {hasilMenu.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {hasilMenu.map((item, index) => (
-              <div
-                key={item.id}
-                className={index >= jumlahTampil ? "hidden sm:block" : ""}
-              >
-                <KartuMenu item={item} />
-              </div>
-            ))}
-          </div>
-          {jumlahTampil < hasilMenu.length && (
-            <button
-              type="button"
-              onClick={() => setJumlahTampil((jumlah) => jumlah + JUMLAH_PER_TAMPILAN)}
-              className="mt-6 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 sm:hidden"
-            >
-              Muat lebih banyak
-            </button>
-          )}
-        </>
+      {tersusun.length === 0 ? (
+        <p className="text-slate-500 dark:text-slate-400">Tidak ada menu yang cocok.</p>
       ) : (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-slate-600">
-          Menu tidak ditemukan.
-        </p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tersusun.map((item) => (
+            <KartuMenu key={item.id} menu={item} />
+          ))}
+        </div>
       )}
-    </section>
+    </div>
   );
 }

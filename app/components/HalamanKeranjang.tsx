@@ -237,123 +237,213 @@ export default function HalamanKeranjang() {
 
   return (
     <section>
-      <h1 className="mb-5 text-3xl font-bold text-slate-900">
-        {tahapCheckout ? "Checkout" : "Keranjang"}
+      <h1 className="mb-6 text-4xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent dark:from-slate-100 dark:to-slate-300">
+        {tahapCheckout ? "Checkout" : "Keranjang Belanja"}
       </h1>
 
       {pesanSukses && (
-        <p aria-live="polite" className="mb-4 rounded border border-green-200 bg-green-50 p-3 text-green-800">
-          {pesanSukses} <Link href="/riwayat" className="underline">Lihat riwayat</Link>
+        <p aria-live="polite" className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400">
+          {pesanSukses} <Link href="/riwayat" className="font-semibold underline hover:no-underline">Lihat riwayat</Link>
         </p>
       )}
-      {pesan && <p aria-live="polite" className="mb-4 rounded border border-amber-200 bg-amber-50 p-3 text-amber-800">{pesan}</p>}
+      {pesan && <p aria-live="polite" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-400">{pesan}</p>}
 
       {!adaItem ? (
-        <p className="rounded border bg-white p-6 text-center">
-          Keranjang masih kosong. <Link href="/menu" className="text-blue-600 underline">Lihat menu</Link>
-        </p>
+        <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-12 text-center dark:bg-slate-800/50 dark:border-slate-700">
+          <div className="mx-auto w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-4 dark:bg-slate-700">
+            <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <p className="text-lg font-semibold text-slate-700 dark:text-slate-300">Keranjang masih kosong</p>
+          <Link href="/menu" className="mt-4 inline-flex items-center gap-2 text-blue-600 hover:underline dark:text-blue-400">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Lihat Menu
+          </Link>
+        </div>
       ) : !tahapCheckout ? (
-        <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
-          <section className="rounded border bg-white p-4">
-            <h2 className="mb-3 border-b pb-3 font-semibold">
-              Barang dipilih ({keranjang.reduce((jumlah, item) => jumlah + item.jumlah, 0)})
+        <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+          <section className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+            <h2 className="mb-4 pb-4 border-b border-slate-200 font-bold text-lg dark:border-slate-700 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                Barang Dipilih ({keranjang.reduce((jumlah, item) => jumlah + item.jumlah, 0)})
+              </span>
             </h2>
-            <div className="divide-y">
+            <div className="divide-y divide-slate-200 dark:divide-slate-700">
               {keranjang.map((baris) => {
                 const item = menu.find((pilihan) => pilihan.id === baris.id);
                 return (
-                  <div key={baris.id} className="flex justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-medium">{item?.nama ?? "Menu tidak tersedia"}</p>
+                  <div key={baris.id} className="flex justify-between gap-4 py-4">
+                    <div className="flex-1">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">{item?.nama ?? "Menu tidak tersedia"}</p>
                       {item ? (
-                        <div className="mt-2 flex items-center gap-2 text-sm">
-                          <button type="button" aria-label={`Kurangi ${item.nama}`} onClick={() => ubahJumlah(baris.id, baris.jumlah - 1)}>−</button>
-                          <span>{baris.jumlah}</span>
-                          <button type="button" aria-label={`Tambah ${item.nama}`} disabled={baris.jumlah >= (stokMenu[item.id] ?? 0)} onClick={() => ubahJumlah(baris.id, baris.jumlah + 1)}>+</button>
-                          <button type="button" onClick={() => ubahJumlah(baris.id, 0)} className="ml-2 text-red-600">Hapus</button>
+                        <div className="mt-3 flex items-center gap-3">
+                          <button 
+                            type="button" 
+                            aria-label={`Kurangi ${item.nama}`} 
+                            onClick={() => ubahJumlah(baris.id, baris.jumlah - 1)}
+                            className="rounded-lg border-2 border-slate-300 bg-white p-1.5 hover:bg-slate-50 transition-colors dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                            </svg>
+                          </button>
+                          <span className="w-12 text-center font-semibold">{baris.jumlah}</span>
+                          <button 
+                            type="button" 
+                            aria-label={`Tambah ${item.nama}`} 
+                            disabled={baris.jumlah >= (stokMenu[item.id] ?? 0)} 
+                            onClick={() => ubahJumlah(baris.id, baris.jumlah + 1)}
+                            className="rounded-lg border-2 border-slate-300 bg-white p-1.5 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                            </svg>
+                          </button>
+                          <button 
+                            type="button" 
+                            onClick={() => ubahJumlah(baris.id, 0)} 
+                            className="ml-2 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400"
+                          >
+                            Hapus
+                          </button>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => ubahJumlah(baris.id, 0)} className="mt-2 text-sm text-red-600">Hapus</button>
+                        <button 
+                          type="button" 
+                          onClick={() => ubahJumlah(baris.id, 0)} 
+                          className="mt-2 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400"
+                        >
+                          Hapus
+                        </button>
                       )}
                     </div>
-                    <span className="font-medium">{item ? rupiah(item.harga * baris.jumlah) : "—"}</span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">{item ? rupiah(item.harga * baris.jumlah) : "—"}</span>
                   </div>
                 );
               })}
             </div>
           </section>
 
-          <aside className="h-fit space-y-4 rounded border bg-white p-4">
+          <aside className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+            <h3 className="font-bold text-lg">Ringkasan Belanja</h3>
             <div className="flex justify-between text-sm">
-              <span>Subtotal</span>
-              <span>{rupiah(subtotal)}</span>
+              <span className="text-slate-600 dark:text-slate-400">Subtotal</span>
+              <span className="font-semibold">{rupiah(subtotal)}</span>
             </div>
-            <div className="flex justify-between border-t pt-3 font-bold">
-              <span>Total sementara</span>
-              <span>{rupiah(subtotal)}</span>
+            <div className="flex justify-between border-t pt-4 text-lg font-bold border-slate-200 dark:border-slate-700">
+              <span>Total</span>
+              <span className="text-blue-600 dark:text-blue-400">{rupiah(subtotal)}</span>
             </div>
             <button
               type="button"
               onClick={() => setTahapCheckout(true)}
-              className="w-full rounded bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-4 font-semibold text-white shadow-lg shadow-blue-500/50 transition-all hover:shadow-xl hover:shadow-blue-500/60 hover:scale-105 active:scale-95"
             >
-              Lanjut ke checkout
+              <span>Lanjut ke Checkout</span>
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
             </button>
           </aside>
         </div>
       ) : (
-        <form onSubmit={pesanSekarang} className="grid gap-5 lg:grid-cols-[3fr_2fr]">
-          <div className="space-y-4">
+        <form onSubmit={pesanSekarang} className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+          <div className="space-y-5">
             <button
               type="button"
               onClick={() => setTahapCheckout(false)}
-              className="text-sm text-blue-600 hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400"
             >
-              ← Kembali ke keranjang
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Kembali ke Keranjang
             </button>
-            <section className="space-y-3 rounded border bg-white p-4">
-              <label htmlFor="nama-pemesan" className="block font-medium">Nama pemesan</label>
-              <input
-                id="nama-pemesan"
-                value={namaPemesan}
-                onChange={(event) => setNamaPemesan(event.target.value)}
-                required
-                minLength={3}
-                placeholder="Minimal 3 huruf"
-                className="w-full rounded border border-slate-300 px-3 py-2"
-              />
+
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Informasi Pemesan
+              </h3>
+              <label htmlFor="nama-pemesan" className="block">
+                <span className="block text-sm font-semibold text-slate-700 mb-2 dark:text-slate-300">Nama Pemesan</span>
+                <input
+                  id="nama-pemesan"
+                  value={namaPemesan}
+                  onChange={(event) => setNamaPemesan(event.target.value)}
+                  required
+                  minLength={3}
+                  placeholder="Minimal 3 huruf"
+                  className="w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:ring-blue-900/30"
+                />
+              </label>
             </section>
 
-            <section className="space-y-3 rounded border bg-white p-4">
-              <label htmlFor="kode-promo" className="block font-medium">Kode promo</label>
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                </svg>
+                Kode Promo
+              </h3>
               <div className="flex gap-2">
                 <input
                   id="kode-promo"
                   value={kodePromo}
                   onChange={(event) => setKodePromo(event.target.value)}
                   placeholder="HEMAT10"
-                  className="min-w-0 flex-1 rounded border border-slate-300 px-3 py-2"
+                  className="min-w-0 flex-1 rounded-lg border-2 border-slate-300 bg-white px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:ring-blue-900/30"
                 />
-                <button type="button" onClick={pakaiPromo} className="rounded bg-slate-800 px-4 py-2 text-white">
+                <button 
+                  type="button" 
+                  onClick={pakaiPromo} 
+                  className="rounded-lg bg-slate-800 px-6 py-2.5 font-semibold text-white hover:bg-slate-700 transition-colors dark:bg-slate-700 dark:hover:bg-slate-600"
+                >
                   Pakai
                 </button>
               </div>
-              <p className="text-sm text-slate-500">Diskon 10% untuk belanja minimal {rupiah(MINIMUM_PROMO)}.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Diskon 10% untuk belanja minimal {rupiah(MINIMUM_PROMO)}.</p>
             </section>
 
-            <section className="space-y-3 rounded border bg-white p-4">
-              <p className="font-medium">Metode pesanan</p>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="metode" checked={metode === "Ambil sendiri"} onChange={() => setMetode("Ambil sendiri")} />
-                Ambil sendiri
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Metode Pengambilan
+              </h3>
+              <label className="flex items-center gap-3 cursor-pointer group">
+                <input 
+                  type="radio" 
+                  name="metode" 
+                  checked={metode === "Ambil sendiri"} 
+                  onChange={() => setMetode("Ambil sendiri")}
+                  className="w-4 h-4 text-blue-600"
+                />
+                <span className="group-hover:text-blue-600 transition-colors">Ambil sendiri</span>
               </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="metode" checked={metode === "Diantar"} onChange={() => setMetode("Diantar")} />
-                Diantar ({rupiah(BIAYA_ONGKIR)})
+              <label className="flex items-center gap-3 cursor-pointer group">
+                <input 
+                  type="radio" 
+                  name="metode" 
+                  checked={metode === "Diantar"} 
+                  onChange={() => setMetode("Diantar")}
+                  className="w-4 h-4 text-blue-600"
+                />
+                <span className="group-hover:text-blue-600 transition-colors">Diantar ({rupiah(BIAYA_ONGKIR)})</span>
               </label>
               {metode === "Diantar" && (
-                <label htmlFor="kelas-pemesan" className="block">
-                  Kelas
+                <label htmlFor="kelas-pemesan" className="block mt-4">
+                  <span className="block text-sm font-semibold text-slate-700 mb-2 dark:text-slate-300">Kelas</span>
                   <input
                     id="kelas-pemesan"
                     value={kelas}
@@ -361,49 +451,64 @@ export default function HalamanKeranjang() {
                     required
                     minLength={3}
                     placeholder="Contoh: XII RPL 1"
-                    className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+                    className="w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:ring-blue-900/30"
                   />
                 </label>
               )}
             </section>
 
-            <button type="submit" disabled={stokError} className="w-full rounded bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-              Pesan sekarang
+            <button 
+              type="submit" 
+              disabled={stokError} 
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-4 font-semibold text-white shadow-lg shadow-blue-500/50 transition-all hover:shadow-xl hover:shadow-blue-500/60 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Pesan Sekarang</span>
             </button>
           </div>
 
-          <aside className="h-fit rounded border bg-white p-4">
-            <div className="mb-3 flex justify-between border-b pb-3 font-semibold">
-              <h2>Pesanan ({keranjang.reduce((jumlah, item) => jumlah + item.jumlah, 0)})</h2>
-              <Link href="/menu" className="font-normal text-blue-600">Ubah</Link>
+          <aside className="h-fit rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm p-6 shadow-sm dark:bg-slate-800/50 dark:border-slate-700">
+            <div className="mb-4 flex justify-between border-b pb-4 font-bold border-slate-200 dark:border-slate-700">
+              <h2 className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Pesanan ({keranjang.reduce((jumlah, item) => jumlah + item.jumlah, 0)})
+              </h2>
+              <Link href="/menu" className="font-normal text-sm text-blue-600 hover:underline dark:text-blue-400">Ubah</Link>
             </div>
 
-            <div className="divide-y">
+            <div className="divide-y divide-slate-200 dark:divide-slate-700">
               {keranjang.map((baris) => {
                 const item = menu.find((pilihan) => pilihan.id === baris.id);
                 return (
                   <div key={baris.id} className="flex justify-between gap-3 py-3">
                     <div>
-                      <p className="font-medium">{item?.nama ?? "Menu tidak tersedia"}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{item?.nama ?? "Menu tidak tersedia"}</p>
                       {item ? (
-                        <div className="mt-1 text-sm text-slate-500">
-                          Jumlah {baris.jumlah}
+                        <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                          {baris.jumlah} × {rupiah(item.harga)}
                         </div>
                       ) : (
-                        <p className="mt-1 text-sm text-red-600">Menu tidak tersedia</p>
+                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">Menu tidak tersedia</p>
                       )}
                     </div>
-                    <span className="font-medium">{item ? rupiah(item.harga * baris.jumlah) : "—"}</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">{item ? rupiah(item.harga * baris.jumlah) : "—"}</span>
                   </div>
                 );
               })}
             </div>
 
-            <dl className="space-y-2 border-t pt-3 text-sm">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd>{rupiah(subtotal)}</dd></div>
-              {diskon > 0 && <div className="flex justify-between"><dt>Diskon</dt><dd>−{rupiah(diskon)}</dd></div>}
-              {metode === "Diantar" && <div className="flex justify-between"><dt>Ongkir</dt><dd>{rupiah(BIAYA_ONGKIR)}</dd></div>}
-              <div className="flex justify-between border-t pt-3 text-base font-bold"><dt>Total</dt><dd>{rupiah(total)}</dd></div>
+            <dl className="space-y-2 border-t pt-4 text-sm border-slate-200 dark:border-slate-700">
+              <div className="flex justify-between"><dt className="text-slate-600 dark:text-slate-400">Subtotal</dt><dd className="font-semibold">{rupiah(subtotal)}</dd></div>
+              {diskon > 0 && <div className="flex justify-between text-green-600 dark:text-green-400"><dt>Diskon</dt><dd className="font-semibold">−{rupiah(diskon)}</dd></div>}
+              {metode === "Diantar" && <div className="flex justify-between"><dt className="text-slate-600 dark:text-slate-400">Ongkir</dt><dd className="font-semibold">{rupiah(BIAYA_ONGKIR)}</dd></div>}
+              <div className="flex justify-between border-t pt-3 text-lg font-bold border-slate-200 dark:border-slate-700">
+                <dt>Total</dt>
+                <dd className="text-blue-600 dark:text-blue-400">{rupiah(total)}</dd>
+              </div>
             </dl>
           </aside>
         </form>

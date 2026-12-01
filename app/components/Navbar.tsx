@@ -2,61 +2,64 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import {
-  bacaKeranjang,
-  EVENT_KERANJANG_BERUBAH,
-  jumlahItemKeranjang,
-} from "../../data/keranjang";
+import { useState, useEffect } from "react";
 
-const menu = [
-  { href: "/", teks: "Beranda" },
-  { href: "/menu", teks: "Menu" },
-  { href: "/favorit", teks: "Favorit" },
-  { href: "/keranjang", teks: "Keranjang" },
-  { href: "/riwayat", teks: "Riwayat" },
-];
+interface ItemKeranjang {
+  id: number;
+  nama: string;
+  harga: number;
+  jumlah: number;
+  stok: number;
+}
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [jumlahKeranjang, setJumlahKeranjang] = useState(0);
-
-  const hitungKeranjang = useCallback(() => {
-    try {
-      setJumlahKeranjang(jumlahItemKeranjang(bacaKeranjang()));
-    } catch (error) {
-      console.error("Gagal membaca jumlah item keranjang.", error);
-      setJumlahKeranjang(0);
-    }
-  }, []);
+  const [jumlahItem, setJumlahItem] = useState(0);
 
   useEffect(() => {
-    const timer = window.setTimeout(hitungKeranjang, 0);
-    window.addEventListener(EVENT_KERANJANG_BERUBAH, hitungKeranjang);
-    window.addEventListener("storage", hitungKeranjang);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener(EVENT_KERANJANG_BERUBAH, hitungKeranjang);
-      window.removeEventListener("storage", hitungKeranjang);
+    const hitung = () => {
+      const data = localStorage.getItem("keranjang");
+      if (data) {
+        const keranjang: ItemKeranjang[] = JSON.parse(data);
+        const total = keranjang.reduce((acc, item) => acc + item.jumlah, 0);
+        setJumlahItem(total);
+      } else {
+        setJumlahItem(0);
+      }
     };
-  }, [hitungKeranjang]);
+
+    hitung();
+    window.addEventListener("keranjang-berubah", hitung);
+
+    return () => {
+      window.removeEventListener("keranjang-berubah", hitung);
+    };
+  }, []);
+
+  const halaman = [
+    { href: "/", teks: "Beranda" },
+    { href: "/menu", teks: "Menu" },
+    { href: "/favorit", teks: "Favorit" },
+    { href: "/keranjang", teks: `Keranjang${jumlahItem > 0 ? ` (${jumlahItem})` : ""}` },
+    { href: "/riwayat", teks: "Riwayat" },
+  ];
 
   return (
-    <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:gap-6 sm:px-6">
-      <span className="text-lg font-bold text-blue-600">KantinKu</span>
-
-      {menu.map((item) => (
+    <nav className="flex flex-wrap items-center gap-6 border-b border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+        KantinKu
+      </span>
+      {halaman.map((m) => (
         <Link
-          key={item.href}
-          href={item.href}
+          key={m.href}
+          href={m.href}
           className={
-            pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`))
-              ? "font-semibold text-blue-600"
-              : "text-slate-600 transition hover:text-blue-600"
+            pathname === m.href
+              ? "font-semibold text-blue-600 dark:text-blue-400"
+              : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           }
         >
-          {item.teks}
-          {item.href === "/keranjang" && jumlahKeranjang > 0 ? ` (${jumlahKeranjang})` : ""}
+          {m.teks}
         </Link>
       ))}
     </nav>

@@ -1,18 +1,13 @@
-import { menu } from "../../../../data/menu";
+import { NextResponse } from 'next/server';
+import { menu } from '@/data/menu';
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const { id } = await params;
-  const idMenu = Number(id);
-  const item = Number.isInteger(idMenu)
-    ? menu.find((pilihan) => pilihan.id === idMenu)
-    : undefined;
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const menuItem = menu.find((item) => item.id === Number(id));
 
-  if (!item) {
-    return Response.json({ pesan: "Menu tidak ditemukan" }, { status: 404 });
-  }
+    if (!menuItem) {
+        return NextResponse.json({ pesan: "Menu tidak ditemukan" }, { status: 404 });
+    }
 
-  return Response.json(item);
+    return NextResponse.json(menuItem);
 }

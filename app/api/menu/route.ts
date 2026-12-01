@@ -1,5 +1,6 @@
-import { menu } from "../../../data/menu";
+import { NextResponse } from 'next/server';
+import { menu } from '@/data/menu';
 
 export async function GET() {
-  return Response.json(menu);
+    return NextResponse.json(menu);
 }
